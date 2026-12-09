@@ -1,0 +1,62 @@
+11:35:45 [Admin] groups from before admin keys don't count until you run setgroup again while they play: JuCyCaaT
+[HoodServer] server ready | features no_steam server_mods server_workshop world dedicated_server ped_spawn traffic_unstick traffic_hold traffic_view pot_net pump_net sprinkler_fx idle_throttle
+[SecTest] running
+[Mods] hm_sec_test 1.0.0 started
+[Mods] mod cache: removed overlay-282097015e0d1b10.json
+[Mods] mod cache: removed overlay-282097015e0d1b10.zip
+11:35:47 [Server] host actor: account server:b917b3657e26ee2c7df2223eb4059572 (the server's own, not a player's)
+[Save] loaded household from user://saves/slot_1.json
+[Net] hosting via port 27015, 20 slot(s)
+[HoodServer] server directory: not listed (directory.url is empty); players join with this machine's IP and port 27015
+[Load] host: begin
+[Load] host +0 ms: session started (host, the world is built now)
+[Load] host +4280 ms: world session live (server)
+[Load] host +4280 ms: world in the tree
+[Load] host +4280 ms: waiting for this player's body
+[HoodServer] dedicated server 'HOOD JuCyCaaT Test 1' started on UDP 27015 (20 slots), save slot 1
+[Load] host +4686 ms: saved world restored (44 ms)
+11:35:52 [Server] READY: 'HOOD JuCyCaaT Test 1' on UDP port 27015, 20 slots
+11:35:52 [Server]   this PC:       127.0.0.1:27015
+11:35:52 [Server]   this network:  192.168.146.1:27015
+11:35:52 [Server]   this network:  192.168.22.1:27015
+11:35:52 [Server]   this network:  192.168.100.11:27015
+11:35:52 [Server]   this network:  26.232.52.26:27015
+11:35:52 [Server]   internet:      your public IP:27015, with UDP 27015 open on the router
+11:35:52 [Server]   players on this network also see it in SERVERS > ALL, marked LAN
+11:35:52 [Server]   directory:     not listed (directory.url in hood_server.cfg)
+11:35:52 [Server]   players need:  no gameplay mods
+11:35:52 [Server]   autosave every 1 min. Close this window or press Ctrl+C to stop.
+[HoodServer] freeze: 98 people/car(s), 3480 object(s) watched
+[Load] host +4859 ms: world ready
+[World] spawning player for peer 1 (saved spawn at (-49.64148, 3.027668, -4.71401))
+[Player] local player ready (peer 1)
+[HoodServer] streets: 7 dead-end road(s) now turn into the next street, 28 still end (cars wait there out of sight)
+[HoodServer] streets: pedestrian density x3 (up to 108)
+[HoodServer] streets: traffic up to 14 cars, one every 1.4 s, +1 car on 6 road(s)
+[HoodServer] parked the dedicated host actor outside the world; NPCs and saves ignore it
+[Load] host +5095 ms: player up, revealing
+11:35:54 [Admin] the game's cheat menu is off on this server (players can't give themselves money or items)
+[HoodServer] mods for players: HOOD Malevolence downloads them from TCP 27016 (open it on the router too)
+[HoodServer] preloaded 45 character model(s) and NPC/vehicle scene(s) in 1419 ms
+11:35:55 [Server] INTERNET: the router didn't open UDP 27015 by itself (UPnP off or not allowed). Forward UDP 27015 to this PC in the router's page.
+[Load] host +8147 ms: in play
+[Load] host +8147 ms: done
+NpcNav: navmesh ready, 19098 polygons (scene parse 825 ms over 119 frames, main thread 263.6 ms, worst frame 8.0 ms, furniture filed 8.0 ms, rest 5.3 ms; bake 3867 ms)
+NpcNav: 329 of 339 doors linked
+[HoodServer] dedicated server autosaved slot 1
+[HoodServer] dedicated server autosaved slot 1
+[Net] peer 1261382289 connected
+[HoodServer] dedicated server autosaved slot 1
+11:39:13 [Server] JuCyCaaT joined (id 1261382289) - 1/20 players
+[World] spawning player for peer 1261382289 (saved spawn at (-48.47808, 0.079825, -17.79304))
+ERROR: material_get_instance_shader_parameters: Parameter "material" is null.  (servers/rendering/dummy/storage/material_storage.cpp:264)
+11:39:15 [Admin] (web panel) > setgroup "JuCyCaaT" admin
+11:39:15 [Admin] JuCyCaaT (steam:76561199520341131) is now admin
+11:39:23 [Admin] JuCyCaaT (admin) > status
+11:39:27 [Server] JuCyCaaT left - 0/20 players
+[HoodServer] dedicated server autosaved slot 1
+[Net] peer 1663202722 connected
+[HoodServer] dedicated server autosaved slot 1
+11:41:52 [Admin] (web panel) > shutdown
+[HoodServer] dedicated server saved and is shutting down (admin command)
+11:41:52 [Admin] saving and shutting down

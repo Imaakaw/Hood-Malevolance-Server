@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HOOD Server Admin</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0d0f10;--panel:#15191b;--panel2:#1b2023;--line:#2a3135;--text:#e9eef0;--muted:#93a0a6;
+      --gold:#e8bf66;--green:#7fd18b;--red:#ec6f63;--blue:#7cb6ff;--mono:Consolas,"Cascadia Mono",ui-monospace,monospace}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+    button{border:0;border-radius:7px;padding:8px 13px;font:600 13px "Segoe UI",system-ui;cursor:pointer;background:#283035;color:var(--text)}
+    button:hover{filter:brightness(1.2)} button:disabled{opacity:.45;cursor:not-allowed}
+    .go{background:var(--green);color:#0c1a0f}.warn{background:var(--gold);color:#211705}.bad{background:#7a2f29;color:#fff}
+    .sm{padding:4px 9px;font-size:12px}
+    input,select{background:#0f1214;border:1px solid var(--line);color:var(--text);border-radius:7px;padding:8px 10px;font:inherit;outline:none}
+    input:focus,select:focus{border-color:var(--gold)}
+    header{display:flex;align-items:center;gap:16px;padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+    .logo{font-weight:900;letter-spacing:.08em;color:var(--gold)} .logo small{color:var(--muted);font-weight:600;letter-spacing:0}
+    .state{display:flex;align-items:center;gap:8px;font-weight:700}
+    .dot{width:10px;height:10px;border-radius:50%;background:#5b666b}.dot.running{background:var(--green);box-shadow:0 0 10px var(--green)}.dot.starting{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+    .stats{display:flex;gap:16px;color:var(--muted);font-size:13px;flex-wrap:wrap} .stats b{color:var(--text)}
+    .grow{flex:1}
+    #login{max-width:420px;margin:12vh auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px}
+    #login h1{margin:0 0 6px;font-size:20px} #login p{color:var(--muted);margin:0 0 16px;font-size:13px}
+    #login input{width:100%;margin-bottom:10px}
+    main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(340px,1fr);gap:14px;padding:14px;height:calc(100vh - 60px)}
+    @media (max-width:980px){main{grid-template-columns:1fr;height:auto}}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0}
+    .card h2{margin:0;padding:10px 14px;font-size:12px;letter-spacing:.09em;color:var(--muted);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+    .card h2 .grow{flex:1}
+    #log{flex:1;min-height:300px;overflow:auto;margin:0;padding:10px 14px;font:12.5px/1.5 var(--mono);white-space:pre-wrap;word-break:break-word;background:#0a0c0d}
+    #log .e{color:var(--red)} #log .w{color:var(--gold)} #log .a{color:var(--green)} #log .l{color:var(--blue)} #log .s{color:#c9a7ff}
+    .cmd{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)} .cmd input{flex:1;font-family:var(--mono)}
+    .side{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:auto}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    td,th{padding:7px 10px;border-bottom:1px solid #20262a;text-align:left;vertical-align:middle} th{color:var(--muted);font-weight:600;font-size:12px}
+    td.act{text-align:right} td.act button,td.act select{margin:2px 0 2px 4px}
+    .side .card{flex-shrink:0}
+    .tag{display:inline-block;padding:1px 7px;border-radius:20px;font-size:11px;font-weight:700;background:#283035}
+    .tag.admin{background:#4a3a12;color:var(--gold)}.tag.mod{background:#173247;color:var(--blue)}
+    .tag.loaded{background:#183a20;color:var(--green)}.tag.off{background:#2b2f31;color:var(--muted)}.tag.err{background:#45201c;color:var(--red)}
+    .empty{color:var(--muted);padding:14px;font-size:13px}
+    .quick{display:grid;grid-template-columns:1fr auto;gap:8px;padding:12px}
+    #toast{position:fixed;right:16px;bottom:16px;background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--gold);padding:10px 14px;border-radius:8px;max-width:420px;opacity:0;transition:opacity .2s;pointer-events:none}
+    #toast.on{opacity:1}
+    .hint{color:var(--muted);font-size:12px;padding:0 12px 12px}
+    code{font-family:var(--mono);color:var(--gold)}
+  </style>
+</head>
+<body>
+  <section id="login">
+    <h1>HOOD · Server Admin</h1>
+    <p>Panel local del servidor dedicado. La clave está en <code>hood_server_control.token</code>, junto a <code>server.exe</code>.</p>
+    <input id="token" type="password" autocomplete="current-password" placeholder="Clave del panel">
+    <button id="connect" class="go">Entrar</button>
+    <p id="loginmsg" style="margin-top:12px"></p>
+  </section>
+
+  <div id="app" hidden>
+    <header>
+      <div class="logo">HOOD <small>Server Admin</small></div>
+      <div class="state"><span id="dot" class="dot"></span><span id="state">—</span></div>
+      <div class="stats">
+        <span id="srvname"></span>
+        <span>Jugadores <b id="pc">–</b></span>
+        <span>Activo <b id="up">–</b></span>
+        <span>FPS <b id="fps">–</b></span>
+        <span>RAM <b id="mem">–</b></span>
+        <span id="ver"></span>
+      </div>
+      <div class="grow"></div>
+      <button id="start" class="go">Prender</button>
+      <button id="restart" class="warn">Reiniciar</button>
+      <button id="stop" class="bad">Apagar</button>
+    </header>
+    <main>
+      <section class="card">
+        <h2>CONSOLA EN VIVO <span class="grow"></span><button class="sm" id="clear">Limpiar</button></h2>
+        <pre id="log"></pre>
+        <div class="cmd">
+          <input id="cmd" placeholder="Comando del servidor: help, players, setgroup &quot;Nombre&quot; admin, money Nombre 5000…" autocomplete="off">
+          <button id="send" class="go">Enviar</button>
+        </div>
+      </section>
+      <div class="side">
+        <section class="card">
+          <h2>JUGADORES <span class="grow"></span><span id="pc2"></span></h2>
+          <div id="players"></div>
+        </section>
+        <section class="card">
+          <h2>MODS / RECURSOS <span class="grow"></span><button class="sm" id="refreshmods">Buscar nuevos</button></h2>
+          <div id="mods"></div>
+        </section>
+        <section class="card">
+          <h2>ACCIONES RÁPIDAS</h2>
+          <div class="quick">
+            <input id="ann" placeholder="Anuncio para todos los jugadores">
+            <button id="annbtn">Anunciar</button>
+            <select id="hour"></select>
+            <button id="hourbtn">Poner hora</button>
+          </div>
+          <div class="quick" style="padding-top:0">
+            <button id="save">Guardar mundo</button>
+            <span></span>
+          </div>
+          <div class="hint">Los admins del juego abren su panel con <code>F9</code>. Dales acceso con <code>setgroup "Nombre" admin</code> (o <code>mod</code>: solo expulsar, curar y anunciar).</div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div id="toast"></div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let secret = sessionStorage.getItem("hood-control-password") || "";
+    let logOffset = -1, cmdHistory = [], histAt = 0;
+    $("token").value = secret;
+    for (let h = 0; h <= 23; h++) $("hour").add(new Option(String(h).padStart(2, "0") + ":00", h));
+    $("hour").value = 12;
+
+    function toast(text) { const t = $("toast"); t.textContent = text; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 3500); }
+    async function api(path, method = "GET", body) {
+      const r = await fetch(path, { method, headers: { "Authorization": "Bearer " + secret, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || "Error del panel");
+      return data;
+    }
+    const q = (s) => /[\s"]/.test(s) ? '"' + s.replace(/"/g, "") + '"' : s;
+    async function command(line) {
+      try { await api("/api/command", "POST", { line }); } catch (e) { toast(e.message); }
+    }
+    function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+    function dur(s) { s = Number(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? h + " h " + m + " min" : m + " min"; }
+
+    function paint(data) {
+      const g = data.game, st = data.state;
+      $("dot").className = "dot " + st;
+      $("state").textContent = st === "running" ? "En línea" : st === "starting" ? "Arrancando…" : "Apagado";
+      $("start").disabled = st !== "stopped"; $("stop").disabled = st === "stopped"; $("restart").disabled = st === "stopped";
+      $("srvname").textContent = g ? g.name + " · UDP " + g.port : "UDP " + data.port;
+      $("pc").textContent = g ? g.players.length + "/" + g.max_players : "–";
+      $("pc2").textContent = g ? g.players.length + "/" + g.max_players : "";
+      $("up").textContent = g ? dur(g.uptime) : "–";
+      $("fps").textContent = g ? g.fps : "–";
+      $("mem").textContent = g ? g.memory_mb + " MB" : "–";
+      $("ver").textContent = g ? g.loader : "";
+      const on = st === "running";
+      for (const id of ["send", "annbtn", "hourbtn", "save", "refreshmods"]) $(id).disabled = !on;
+      if (!g || !g.players.length) $("players").innerHTML = '<div class="empty">' + (on ? "Nadie conectado." : "El servidor no está en línea.") + "</div>";
+      else $("players").innerHTML = "<table><tr><th>Jugador</th><th>Grupo</th><th>Ping</th><th></th></tr>" + g.players.map((p) =>
+        `<tr><td>${esc(p.name)}<br><small style="color:var(--muted)">#${p.id} · ${esc(p.account || "sin cuenta")}</small></td>
+        <td>${p.group ? `<span class="tag ${p.group}">${p.group}</span>` : "–"}</td><td>${p.ping} ms</td>
+        <td class="act"><select data-g="${p.id}"><option value="">grupo…</option><option>admin</option><option>mod</option><option value="none">ninguno</option></select>
+        <button class="sm" data-c="money #${p.id} 1000">+$1000</button><button class="sm" data-c="heal #${p.id}">Curar</button>
+        <button class="sm bad" data-k="${p.id}" data-n="${esc(p.name)}">Expulsar</button></td></tr>`).join("") + "</table>";
+      if (!g) $("mods").innerHTML = '<div class="empty">Prende el servidor para ver sus mods.</div>';
+      else $("mods").innerHTML = "<table><tr><th>Mod</th><th>Estado</th><th></th></tr>" + g.mods.map((m) => {
+        const loaded = m.state === "loaded", off = m.state === "disabled" || m.state === "not started";
+        return `<tr><td>${esc(m.name)} <small style="color:var(--muted)">v${esc(m.version)}${m.workshop ? " · workshop" : ""}</small><br><small style="color:var(--muted)">${esc(m.id)}</small></td>
+        <td><span class="tag ${loaded ? "loaded" : off ? "off" : "err"}" title="${esc(m.state)}">${loaded ? "activo" : off ? "parado" : "error"}</span></td>
+        <td class="act">${loaded ? `<button class="sm" data-c="restart ${esc(q(m.id))}">Reiniciar</button><button class="sm" data-c="stop ${esc(q(m.id))}">Parar</button>` : `<button class="sm go" data-c="start ${esc(q(m.id))}">Iniciar</button>`}</td></tr>`;
+      }).join("") + "</table>";
+    }
+
+    document.addEventListener("click", async (ev) => {
+      const b = ev.target.closest("button");
+      if (!b) return;
+      if (b.dataset.c) { await command(b.dataset.c); toast("› " + b.dataset.c); }
+      if (b.dataset.k && confirm("¿Expulsar a " + b.dataset.n + "?")) await command("kick #" + b.dataset.k);
+    });
+    document.addEventListener("change", async (ev) => {
+      const s = ev.target;
+      if (s.dataset && s.dataset.g && s.value) { await command("setgroup #" + s.dataset.g + " " + s.value); toast("Grupo cambiado"); s.value = ""; }
+    });
+
+    function colorLine(l) {
+      const c = /ERROR|Parse Error|failed/i.test(l) ? "e" : /WARNING/.test(l) ? "w" : /\[Admin\]/.test(l) ? "a" : /\[Server\]/.test(l) ? "s" : /\[ModLoader\]/.test(l) ? "l" : "";
+      return c ? `<span class="${c}">${esc(l)}</span>` : esc(l);
+    }
+    async function pollLog() {
+      try {
+        const r = await api("/api/log?offset=" + logOffset);
+        if (r.reset) $("log").innerHTML = "";
+        logOffset = r.offset;
+        if (r.text) {
+          const box = $("log"), atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
+          box.insertAdjacentHTML("beforeend", r.text.split(/\r?\n/).filter(Boolean).map(colorLine).join("\n") + "\n");
+          if (box.innerHTML.length > 400000) box.innerHTML = box.innerHTML.slice(-200000);
+          if (atEnd) box.scrollTop = box.scrollHeight;
+        }
+      } catch (_e) {}
+    }
+    async function pollStatus() { try { paint(await api("/api/status")); } catch (e) { toast(e.message); } }
+
+    async function power(path, ask, text) {
+      if (ask && !confirm(ask)) return;
+      for (const id of ["start", "stop", "restart"]) $(id).disabled = true;
+      toast(text);
+      try { const d = await api(path, "POST"); paint(d); toast(d.message); } catch (e) { toast(e.message); }
+    }
+    $("start").onclick = () => power("/api/start", null, "Prendiendo el servidor…");
+    $("stop").onclick = () => power("/api/stop", "¿Apagar el servidor? El mundo se guarda antes.", "Guardando y apagando…");
+    $("restart").onclick = () => power("/api/restart", "¿Reiniciar el servidor? Los jugadores se desconectan un momento.", "Reiniciando…");
+    $("clear").onclick = () => { $("log").innerHTML = ""; };
+    $("refreshmods").onclick = () => command("refresh");
+    $("save").onclick = () => command("save");
+    $("annbtn").onclick = () => { const t = $("ann").value.trim(); if (t) { command("announce " + t); $("ann").value = ""; } };
+    $("hourbtn").onclick = () => command("time " + $("hour").value);
+    function sendCmd() {
+      const line = $("cmd").value.trim();
+      if (!line) return;
+      cmdHistory.push(line); histAt = cmdHistory.length; $("cmd").value = "";
+      command(line);
+    }
+    $("send").onclick = sendCmd;
+    $("cmd").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendCmd();
+      if (e.key === "ArrowUp" && cmdHistory.length) { histAt = Math.max(0, histAt - 1); $("cmd").value = cmdHistory[histAt]; e.preventDefault(); }
+      if (e.key === "ArrowDown" && cmdHistory.length) { histAt = Math.min(cmdHistory.length, histAt + 1); $("cmd").value = cmdHistory[histAt] || ""; e.preventDefault(); }
+    });
+
+    $("connect").onclick = async () => {
+      secret = $("token").value.trim();
+      try {
+        paint(await api("/api/status"));
+        sessionStorage.setItem("hood-control-password", secret);
+        $("login").hidden = true; $("app").hidden = false;
+        pollLog(); setInterval(pollLog, 1000); setInterval(pollStatus, 2000);
+      } catch (e) { $("loginmsg").textContent = e.message; secret = ""; sessionStorage.removeItem("hood-control-password"); }
+    };
+    $("token").addEventListener("keydown", (e) => { if (e.key === "Enter") $("connect").click(); });
+    if (secret) $("connect").click();
+  </script>
+</body>
+</html>
